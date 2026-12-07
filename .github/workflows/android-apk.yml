@@ -20,12 +20,10 @@ jobs:
       - name: Verificar editor-epub.html
         run: test -f editor-epub.html || { echo "Envie o arquivo editor-epub.html para a raiz do repositorio"; exit 1; }
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: android-actions/setup-android@v3
 
       - uses: gradle/actions/setup-gradle@v4
         with:
