@@ -1,123 +1,138 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Editor de EPUB</title>
-<meta name="claude:search" content="Editor de EPUB para celular, parecido com o Sigil. Abre arquivos .epub, edita capítulos em modo Visual ou Código XHTML, gerencia a lista de capítulos e os metadados do livro (título, autor, série, ISBN) e exporta um novo .epub. Rascunho salvo automaticamente. Tema claro e escuro.">
+<title>EPUB Studio</title>
+<meta name="claude:search" content="A Scrivener-style writing studio for EPUB books on a phone or tablet. It has a binder with Draft, Research and Trash, a rich-text editor with scrivenings, corkboard and outline views, an inspector for synopsis and notes, and a Compile button that exports a finished EPUB. Opens existing .epub files and autosaves.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f5f8;--pn:#fff;--fg:#1c2030;--mu:#667089;--ac:#3f51b5;--on:#fff;--ln:#d9dce6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151824;--pn:#1d2130;--fg:#e8eaf2;--mu:#98a0b8;--ac:#8c9eff;--on:#10131f;--ln:#2c3247}}
-:root[data-theme="dark"]{--bg:#151824;--pn:#1d2130;--fg:#e8eaf2;--mu:#98a0b8;--ac:#8c9eff;--on:#10131f;--ln:#2c3247}
+:root{--bg:#f3f3f5;--pn:#fff;--bd:#eef0f6;--fg:#222;--mu:#777;--ln:#d4d6dd;--ac:#2f6fdc;--sel:#d9dde8;--pp:#fff;--tx:#1b1b1b;--cork:#e8dfc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#25272e;--pn:#2d3039;--bd:#262930;--fg:#e6e7ea;--mu:#9a9ea9;--ln:#3b3f4a;--ac:#6ea0ff;--sel:#3a3f4d;--pp:#1f2127;--tx:#e6e6e6;--cork:#3a3730}}
+:root[data-theme="dark"]{--bg:#25272e;--pn:#2d3039;--bd:#262930;--fg:#e6e7ea;--mu:#9a9ea9;--ln:#3b3f4a;--ac:#6ea0ff;--sel:#3a3f4d;--pp:#1f2127;--tx:#e6e6e6;--cork:#3a3730}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:14px/1.35 "Segoe UI",system-ui,Roboto,sans-serif;overflow:hidden}
 [hidden]{display:none!important}
 button,select,input,textarea{font:inherit;color:inherit}
-button{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
-button.pri,label.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button{background:none;border:0;padding:0 7px;min-width:34px;height:36px;border-radius:6px;cursor:pointer}
+button:active,button.on{background:var(--sel)}
 #app{height:100%;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--ln)}
-#ttl{flex:1;min-width:0;display:flex;flex-direction:column}
-#ttl b,#ttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ttl small,#sv{color:var(--mu);font-size:12px}
-#sv{max-width:70px;text-align:right;line-height:1.1}
-.ic{width:42px;padding:0;font-size:18px}
-#tabs{display:flex;background:var(--pn)}
-#tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
-#tabs button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
-#tb{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--ln)}
-#tb.off{opacity:.35;pointer-events:none}
-#tb button,#tb select{flex:none;min-width:40px;padding:6px 10px;min-height:38px}
-#tb select{background:var(--pn);border:1px solid var(--ln);border-radius:8px}
-#lk{display:flex;gap:6px;padding:6px 8px;background:var(--pn);border-bottom:1px solid var(--ln)}
-#lk input{flex:1;min-width:0}
-input,textarea,select{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:100%}
-main{flex:1;min-height:0;position:relative}
-#ifr{width:100%;height:100%;border:0;background:#fff;display:block}
-#code{height:100%;border:0;border-radius:0;white-space:pre;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;tab-size:2;background:var(--pn)}
-.sheet{position:fixed;top:0;bottom:0;right:0;width:min(92vw,400px);background:var(--pn);border-left:1px solid var(--ln);z-index:20;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:-8px 0 30px #0005}
-.sheet h2{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
-.sb{flex:1;overflow:auto;padding:0 14px 14px}
-.sb label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:12px 0 4px}
-ul{list-style:none;margin:0;padding:0}
-li.c{display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid var(--ln)}
-li.c.on{background:var(--bg);border-left:3px solid var(--ac)}
-li.c .n{width:26px;color:var(--mu);text-align:right;font-size:12px}
-li.c .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 4px}
-li.c button{min-height:34px;padding:2px 8px}
-.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:24px;background:var(--bg);z-index:30;text-align:center}
-#start h1{margin:0;font-size:26px}
-#start p{margin:0 0 8px;color:var(--mu);max-width:320px}
-#start>*{width:min(100%,320px)}
-label.pri{display:block;padding:12px;border-radius:8px;cursor:pointer}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;max-width:90vw;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+#tbar{display:flex;align-items:center;gap:2px;padding:4px 6px;background:var(--pn);border-bottom:1px solid var(--ln);height:46px;flex:none}
+#qs{flex:1;min-width:0;max-width:360px;margin:0 auto;text-align:center;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.sp{flex:1}
+#body{flex:1;min-height:0;display:flex;position:relative}
+#bnd,#ins{background:var(--bd);display:flex;flex-direction:column;width:min(84vw,300px);position:absolute;top:0;bottom:0;z-index:15;transition:transform .15s;box-shadow:0 0 20px #0004}
+#bnd{left:0;transform:translateX(-105%);border-right:1px solid var(--ln)}
+#ins{right:0;transform:translateX(105%);border-left:1px solid var(--ln)}
+.sb #bnd,.si #ins{transform:none}
+#sc{display:none;position:absolute;inset:0;background:#0005;z-index:14}
+.sb #sc,.si #sc{display:block}
+#ctr{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--pn)}
+@media (min-width:900px){#bnd,#ins{position:static;transform:none!important;box-shadow:none}#bnd{width:250px}#ins{width:290px}.nb #bnd,.ni #ins{display:none}#sc{display:none!important}}
+#bl{flex:1;overflow:auto;padding:6px 0}
+#bl ul{list-style:none;margin:0;padding:0}
+.br{display:flex;align-items:center;gap:6px;height:34px;padding-right:8px;cursor:pointer;white-space:nowrap}
+.br.on{background:var(--sel)}
+.tg{width:22px;text-align:center;color:var(--mu);font-size:11px;flex:none}
+.bt{overflow:hidden;text-overflow:ellipsis;flex:1}
+.ic{flex:none;width:14px;height:16px;border:1.6px solid #5b8fd9;border-radius:2px;background:var(--pp);display:inline-block}
+.ic.fo{border-color:#d9a441;height:13px;background:#f6e7bd}
+.ic.dr{border-color:#7a8ca8;background:#cfd8ea}
+.ic.rs{border-color:#b5835a;background:#ecd3bb}
+.ic.tr{border-color:#6b8ccf;border-radius:2px 2px 6px 6px}
+.lb{width:8px;height:8px;border-radius:50%;flex:none}
+#bf{display:flex;gap:1px;padding:4px;border-top:1px solid var(--ln);align-items:center}
+#bf button{min-width:30px;padding:0 4px}
+#fmt{display:flex;gap:4px;align-items:center;padding:4px 6px;background:var(--bg);border-bottom:1px solid var(--ln);overflow-x:auto;flex:none}
+#fmt select,#ftr select{flex:none;height:30px;background:var(--pn);border:1px solid var(--ln);border-radius:5px;padding:0 3px}
+#fmt button{flex:none;height:30px;min-width:30px}
+#hdr{display:flex;align-items:center;gap:6px;padding:2px 8px;border-bottom:1px solid var(--ln);background:var(--bg);flex:none;height:38px}
+#hdr button{height:30px;min-width:28px}
+#ht{flex:1;min-width:0;font-style:italic;color:var(--mu);outline:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main{flex:1;min-height:0;overflow:auto;background:var(--pp)}
+.ed{max-width:44em;margin:0 auto;padding:20px 18px 50vh;color:var(--tx);font-family:var(--ff);font-size:calc(var(--fs)*1px);line-height:calc(1.4*var(--ls));zoom:var(--z)}
+.sec{outline:none;min-height:1.6em;word-wrap:break-word}
+.sec p{margin:0 0 .7em}
+.sl{font:11px sans-serif;color:var(--mu);border-top:1px solid var(--ln);margin:18px 0 6px;padding-top:4px}
+.sec img{max-width:100%;height:auto}
+#ftr{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;border-top:1px solid var(--ln);background:var(--bg);flex:none;height:34px;color:var(--mu);font-size:12px}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:14px;background:var(--cork);min-height:100%}
+.cd{background:var(--pn);border:1px solid var(--ln);border-top:4px solid var(--c,#bbb);border-radius:3px;padding:8px;min-height:130px;display:flex;flex-direction:column;box-shadow:0 1px 3px #0003}
+.cd.on{outline:2px solid var(--ac)}
+.cd h4{margin:0 0 4px;font-size:13px;outline:none}
+.cd .sy{flex:1;font-size:12px;color:var(--mu);outline:none;overflow:hidden}
+.sy:empty:before{content:attr(data-ph);opacity:.6}
+.cd .cf{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+.op{cursor:pointer;color:var(--ac);padding:2px 6px}
+.em{padding:24px;color:var(--mu)}
+.ol{width:100%;border-collapse:collapse;font-size:13px;color:var(--tx)}
+.ol th{text-align:left;padding:6px;background:var(--bg);position:sticky;top:0;border-bottom:1px solid var(--ln);color:var(--mu)}
+.ol td{padding:6px;border-bottom:1px solid var(--ln);vertical-align:top}
+.ol tr.on td{background:var(--sel)}
+.ol span{outline:none}
+#ih{padding:10px 12px;font-weight:600;border-bottom:1px solid var(--ln);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ib{flex:1;overflow:auto;padding:0 12px 14px}
+#ib label,#sc2 label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:12px 0 4px}
+#ib textarea,#ib input,#ib select,#sc2 input,#sc2 textarea{width:100%;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+#sheet{position:fixed;inset:0;z-index:40;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+#sc2{background:var(--pn);width:min(100%,520px);max-height:85vh;overflow:auto;border-radius:14px 14px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#sc2 h3{margin:6px 0 8px;font-size:15px}
+.mi{display:block;width:100%;text-align:left;height:44px;border-bottom:1px solid var(--ln);border-radius:0}
+.mi.pri{background:var(--ac);color:#fff;text-align:center;border-radius:8px;margin-top:14px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:20px;max-width:90vw;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div id="app" hidden>
- <header>
-  <button class="ic" id="bChap" aria-label="Capítulos">☰</button>
-  <div id="ttl"><b id="t1"></b><small id="t2"></small></div>
-  <span id="sv"></span>
-  <button class="ic" id="bMeta" aria-label="Opções do livro">⚙</button>
-  <button class="pri" id="bExp">Exportar</button>
- </header>
- <div id="tabs"><button data-m="v" class="on">Visual</button><button data-m="c">Código</button></div>
- <div id="tb">
-  <select id="blk"><option value="p">Parágrafo</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option><option value="blockquote">Citação</option></select>
-  <button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button>
-  <button data-c="insertUnorderedList">• ≡</button><button data-c="insertOrderedList">1. ≡</button>
-  <button id="bLink">🔗</button>
-  <button data-c="justifyLeft">←</button><button data-c="justifyCenter">↔</button><button data-c="justifyRight">→</button><button data-c="justifyFull">≡</button>
-  <button data-c="undo">↶</button><button data-c="redo">↷</button>
+<div id="app">
+ <div id="tbar">
+  <button id="bB" title="Binder">▤</button>
+  <button id="bAdd" title="Add text">＋</button><button id="bAddM" title="More" style="min-width:22px;padding:0 4px">▾</button>
+  <div id="qs">Untitled</div>
+  <button data-m="d" title="Document">▭</button><button data-m="c" title="Corkboard">▦</button><button data-m="o" title="Outline">☰</button>
+  <button id="bCp" title="Compile">⇪</button>
+  <button id="bI" title="Inspector">ⓘ</button>
  </div>
- <div id="lk" hidden><input id="lu" type="url" placeholder="https://…"><button class="pri" id="lok">OK</button><button id="lx">✕</button></div>
- <main><iframe id="ifr" sandbox="allow-same-origin" title="Editor"></iframe><textarea id="code" hidden spellcheck="false" autocapitalize="off"></textarea></main>
-</div>
-
-<aside class="sheet" id="pc" hidden>
- <div class="sh"><h2>Capítulos</h2><button class="ic" data-x>✕</button></div>
- <div class="sb"><ul id="cl"></ul>
-  <div class="row"><button class="pri" id="bAdd">+ Novo capítulo</button></div>
-  <div class="row"><label class="pri" style="flex:1">Abrir outro EPUB<input type="file" class="fi" accept=".epub,application/epub+zip,application/octet-stream" hidden></label><button id="bNew2">Novo livro</button></div>
+ <div id="body">
+  <aside id="bnd"><div id="bl"></div>
+   <div id="bf"><button data-b="add" title="New text">＋</button><button data-b="addf" title="New folder">▭＋</button><button data-b="more" title="More">…</button><span class="sp"></span><button data-b="up" title="Move up">↑</button><button data-b="dn" title="Move down">↓</button><button data-b="out" title="Move out">←</button><button data-b="in" title="Move into folder above">→</button><button data-b="tr" title="Move to Trash">🗑</button></div></aside>
+  <section id="ctr">
+   <div id="fmt">
+    <select id="fp"><option value="p">Body</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+    <select id="ff"><option value="Georgia,serif">Serif</option><option value="system-ui,sans-serif">Sans</option><option value="'Courier New',monospace">Mono</option><option value="Palatino,'Book Antiqua',serif">Palatino</option></select>
+    <select id="fz"></select><select id="fl"></select>
+    <button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button>
+    <button data-c="justifyLeft">⇤</button><button data-c="justifyCenter">↔</button><button data-c="justifyRight">⇥</button><button data-c="justifyFull">☰</button>
+    <button data-c="insertUnorderedList">• ≡</button><button data-c="insertOrderedList">1. ≡</button><button data-c="undo">↶</button><button data-c="redo">↷</button>
+   </div>
+   <div id="hdr"><button id="hb">‹</button><button id="hf">›</button><i class="ic" id="hi"></i><div id="ht" contenteditable="true" spellcheck="false"></div><button id="hu">▲</button><button id="hd">▼</button></div>
+   <div id="main"></div>
+   <div id="ftr"><select id="zm"></select><span id="wc"></span><span id="sv"></span></div>
+  </section>
+  <aside id="ins"><div id="ih">Inspector</div><div id="ib"></div></aside>
+  <div id="sc"></div>
  </div>
-</aside>
-<aside class="sheet" id="pm" hidden>
- <div class="sh"><h2>Opções do livro</h2><button class="ic" data-x>✕</button></div>
- <div class="sb" id="mf"></div>
-</aside>
-
-<div id="start">
- <h1>Editor de EPUB</h1>
- <p>Abra um livro para editar capítulos, metadados e exportar um novo arquivo.</p>
- <label class="pri">Abrir EPUB<input type="file" class="fi" accept=".epub,application/epub+zip,application/octet-stream" hidden></label>
- <button id="bNew">Novo livro</button>
- <button id="rs" hidden></button>
 </div>
+<div id="sheet" hidden><div id="sc2"></div></div>
+<input type="file" id="fi" hidden accept=".epub,application/epub+zip,application/octet-stream">
 <div id="toast"></div>
-
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const enc=new TextEncoder(),dec=new TextDecoder();
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const ser=n=>new XMLSerializer().serializeToString(n);
-const BASE='html{background:#fff}body{font:18px/1.6 Georgia,serif;color:#111;margin:0 auto;padding:16px 16px 50vh;max-width:42em;outline:none;word-wrap:break-word}img{max-width:100%;height:auto}';
-let S=null,tm1,tm2;
-function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tm1);tm1=setTimeout(()=>t.className='',ms)}
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ser=n=>new XMLSerializer().serializeToString(n),NSRE=/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g;
+let P,A,tm1,tm2,rg=null,TW=0,MN=[];const UC=new Map();
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tm1);tm1=setTimeout(()=>t.className='',ms)}
 
-/* ---------- ZIP (sem bibliotecas) ---------- */
+/* ---------- ZIP ---------- */
 const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=d=>{let c=-1;for(let i=0;i<d.length;i++)c=CT[(c^d[i])&255]^(c>>>8);return(c^-1)>>>0};
 const pipe=async(d,s)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(s)).arrayBuffer());
 async function readZip(buf){
  const u=new Uint8Array(buf),v=new DataView(buf);let e=u.length-22;
  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
- if(e<0)throw Error('arquivo ZIP inválido');
+ if(e<0)throw Error('not a valid ZIP/EPUB file');
  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const m=new Map();
  for(let i=0;i<n;i++){
   const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
@@ -128,233 +143,271 @@ async function readZip(buf){
   if(meth===8)d=await pipe(d,new DecompressionStream('deflate-raw'));
   m.set(name,d)}
  return m}
-async function writeZip(list,comp){
+async function writeZip(list){
  const parts=[],cd=[];let off=0;
  for(const[name,data]of list){
   let c=data,meth=0;
-  if(comp&&name!=='mimetype'&&data.length>64){try{const z=await pipe(data,new CompressionStream('deflate-raw'));if(z.length<data.length){c=z;meth=8}}catch(e){}}
-  const nb=enc.encode(name),crc=crc32(data);
-  const h=new DataView(new ArrayBuffer(30));
+  if(name!=='mimetype'&&data.length>64){try{const z=await pipe(data,new CompressionStream('deflate-raw'));if(z.length<data.length){c=z;meth=8}}catch(e){}}
+  const nb=enc.encode(name),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
   h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,meth,true);h.setUint32(14,crc,true);h.setUint32(18,c.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
   parts.push(new Uint8Array(h.buffer),nb,c);
   const q=new DataView(new ArrayBuffer(46));
   q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint16(8,0x800,true);q.setUint16(10,meth,true);q.setUint32(16,crc,true);q.setUint32(20,c.length,true);q.setUint32(24,data.length,true);q.setUint16(28,nb.length,true);q.setUint32(42,off,true);
-  cd.push(new Uint8Array(q.buffer),nb);
-  off+=30+nb.length+c.length}
+  cd.push(new Uint8Array(q.buffer),nb);off+=30+nb.length+c.length}
  const cs=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
  e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/epub+zip'})}
+const idb=(m,k,v)=>new Promise((ok,no)=>{try{const r=indexedDB.open('studio',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>no();r.onsuccess=()=>{const t=r.result.transaction('d',m),s=t.objectStore('d'),q=m==='readonly'?s.get(k):s.put(v,k);t.oncomplete=()=>ok(q.result);t.onerror=()=>no()}}catch(e){no(e)}});
 
-/* ---------- Rascunho (IndexedDB) ---------- */
-const idb=(m,k,v)=>new Promise((ok,no)=>{try{const r=indexedDB.open('epubed',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onerror=()=>no();r.onsuccess=()=>{const t=r.result.transaction('d',m),s=t.objectStore('d'),q=m==='readonly'?s.get(k):s.put(v,k);t.oncomplete=()=>ok(q.result);t.onerror=()=>no()}}catch(e){no(e)}});
+/* ---------- Project model ---------- */
+const LB=['','#e5484d','#f5a524','#e8c42a','#46a758','#3e82f7','#8e4ec6'],LN=['No Label','Red','Orange','Yellow','Green','Blue','Purple'];
+const ST=['No Status','To Do','In Progress','First Draft','Revised Draft','Final Draft','Done'];
+const it=id=>P.items[id],words=t=>(t.match(/\S+/g)||[]).length;
+const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent};
+const tot=x=>words(txt(x.html))+x.kids.reduce((a,k)=>a+tot(it(k)),0);
+const ico=x=>x.r?{draft:'dr',research:'rs',trash:'tr'}[x.id]:x.t==='f'?'fo':'dc';
+function inTrash(id){while(id){if(id==='trash')return true;id=it(id).parent}return false}
+function mk(t,title,parent,idx,extra){
+ const id='i'+(++P.n);P.items[id]=Object.assign({id,t,title,html:'',syn:'',notes:'',lb:0,st:0,inc:1,kids:[],parent,cr:Date.now(),md:Date.now()},extra);
+ const k=it(parent).kids;idx==null?k.push(id):k.splice(idx,0,id);return id}
+function blank(){
+ P={n:0,items:{},sel:null,insp:null,mode:'d',open:{draft:1,research:1,trash:1},z:1,ff:'Georgia,serif',fs:17,ls:1,h:[],hp:-1,tp:1,cover:null,meta:{title:'Untitled Project',author:'',language:'en',description:'',date:'',isbn:'',publisher:'',series:'',volume:'',rights:'',uid:'urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():Date.now())}};
+ A=new Map();UC.clear();
+ ['draft','research','trash'].forEach(r=>{P.items[r]={id:r,t:'f',r:1,title:r[0].toUpperCase()+r.slice(1),html:'',syn:'',notes:'',lb:0,st:0,inc:1,kids:[],parent:null}})}
+function fresh(){blank();const id=mk('d','Untitled Document','draft');P.sel=P.insp=id;P.h=[id];P.hp=0}
+function dirty(){
+ $('#sv').textContent='Saving…';clearTimeout(tm2);
+ tm2=setTimeout(async()=>{try{await idb('readwrite','proj',{P,A});$('#sv').textContent='Saved'}catch(e){$('#sv').textContent='Not saved'}},1200)}
 
-/* ---------- Utilidades de EPUB ---------- */
-const txt=p=>dec.decode(S.files.get(p)||new Uint8Array());
-const put=(p,s)=>S.files.set(p,enc.encode(s));
-const xml=s=>new DOMParser().parseFromString(s,'application/xml');
-const bad=d=>d.getElementsByTagName('parsererror').length>0;
+/* ---------- Navigation and rendering ---------- */
+const wide=()=>matchMedia('(min-width:900px)').matches;
+function tgl(s){const a=$('#app');if(wide())a.classList.toggle(s==='b'?'nb':'ni');else{const c=s==='b'?'sb':'si',on=a.classList.contains(c);a.classList.remove('sb','si');if(!on)a.classList.add(c)}}
+const shutP=()=>$('#app').classList.remove('sb','si');
+function go(id,push=1){
+ if(!it(id))return;P.sel=P.insp=id;
+ if(push){P.h=P.h.slice(0,P.hp+1);P.h.push(id);P.hp=P.h.length-1}
+ all()}
+function all(){rBnd();rHdr();rMain();rIns()}
+function rBnd(){
+ const row=(id,d)=>{const x=it(id),f=x.t==='f';return`<li><div class="br${P.sel===id?' on':''}" data-id="${id}" style="padding-left:${6+d*16}px"><span class="tg"${f&&x.kids.length?` data-tg="${id}"`:''}>${f&&x.kids.length?(P.open[id]?'▾':'▸'):''}</span><i class="ic ${ico(x)}"></i><span class="bt">${esc(x.title)}</span>${x.lb?`<span class="lb" style="background:${LB[x.lb]}"></span>`:''}</div>${f&&P.open[id]&&x.kids.length?'<ul>'+x.kids.map(c=>row(c,d+1)).join('')+'</ul>':''}</li>`};
+ $('#bl').innerHTML='<ul>'+['draft','research','trash'].map(r=>row(r,0)).join('')+'</ul>'}
+function rHdr(){
+ const x=it(P.sel);$('#ht').textContent=x.title;$('#ht').contentEditable=x.r?'false':'true';$('#hi').className='ic '+ico(x);$('#qs').textContent=x.title;
+ $('#hb').disabled=P.hp<=0;$('#hf').disabled=P.hp>=P.h.length-1;
+ $$('#tbar [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===P.mode))}
+const url=f=>{
+ if(!A.has(f))return null;if(UC.has(f))return UC.get(f);
+ const d=A.get(f);let s='';
+ for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));
+ const m={jpg:'jpeg',jpeg:'jpeg',png:'png',gif:'gif',webp:'webp',svg:'svg+xml'}[f.split('.').pop().toLowerCase()]||'png';
+ const u='data:image/'+m+';base64,'+btoa(s);UC.set(f,u);return u};
+function secList(id,sel){const x=it(id);let a=[];if(x.t==='d'||txt(x.html).trim()||id===sel)a.push(id);x.kids.forEach(k=>{a=a.concat(secList(k,sel))});return a}
+const snip=c=>c.t==='f'?'':txt(c.html).trim().slice(0,110);
+function rMain(){
+ rg=null;
+ const x=it(P.sel),m=$('#main'),grp=x.t==='f'&&P.mode!=='d';
+ $('#fmt').hidden=grp;
+ if(grp&&P.mode==='c'){
+  m.innerHTML=x.kids.length?'<div class="ck">'+x.kids.map(i=>{const c=it(i);return`<div class="cd${P.insp===i?' on':''}" data-id="${i}" style="--c:${LB[c.lb]||'#bbb'}"><h4 contenteditable data-f="title" data-id="${i}">${esc(c.title)}</h4><div class="sy" contenteditable data-f="syn" data-id="${i}" data-ph="${esc(snip(c))}">${esc(c.syn)}</div><div class="cf"><span>${c.st?ST[c.st]:''}</span><span>${tot(c)} w<b class="op" data-open="${i}">↗</b></span></div></div>`}).join('')+'</div>':'<p class="em">This folder is empty. Use ＋ to add an item.</p>'}
+ else if(grp){
+  let r='';(function w(id,d){it(id).kids.forEach(k=>{const c=it(k);r+=`<tr data-id="${k}"${P.insp===k?' class="on"':''}><td style="padding-left:${6+d*16}px"><span contenteditable data-f="title" data-id="${k}">${esc(c.title)}</span></td><td><span contenteditable data-f="syn" data-id="${k}">${esc(c.syn)}</span></td><td>${c.st?ST[c.st]:''}</td><td>${tot(c)}</td><td><b class="op" data-open="${k}">↗</b></td></tr>`;w(k,d+1)})})(x.id,0);
+  m.innerHTML=r?`<table class="ol"><tr><th>Title</th><th>Synopsis</th><th>Status</th><th>Words</th><th></th></tr>${r}</table>`:'<p class="em">This folder is empty. Use ＋ to add an item.</p>'}
+ else{
+  const l=secList(x.id,x.id),multi=l.length>1;
+  m.innerHTML='<div class="ed" id="ed">'+l.map(i=>(multi?`<div class="sl">${esc(it(i).title)}</div>`:'')+`<div class="sec" contenteditable="true" data-id="${i}">${it(i).html||'<p><br></p>'}</div>`).join('')+'</div>';
+  $$('#ed [data-p]').forEach(e=>{const a=e.dataset.a,u=url(e.dataset.p);if(u){e.setAttribute('data-s',e.getAttribute(a)||'');e.setAttribute(a,u)}});
+  applyView()}
+ m.scrollTop=0;wc()}
+function wc(){
+ const e=$('#ed');TW=e?$$('#ed .sec').reduce((a,s)=>a+words(s.textContent),0):tot(it(P.sel));
+ $('#wc').textContent=TW+' words'}
+function rIns(){
+ const x=it(P.insp)||it(P.sel);
+ $('#ih').textContent='Inspector – '+x.title;
+ const o=(a,v)=>a.map((n,i)=>`<option value="${i}"${v==i?' selected':''}>${n}</option>`).join('');
+ $('#ib').innerHTML=`<label>Synopsis</label><textarea data-q="syn" rows="4">${esc(x.syn)}</textarea><label>Document Notes</label><textarea data-q="notes" rows="6">${esc(x.notes)}</textarea><label>Label</label><select data-q="lb">${o(LN,x.lb)}</select><label>Status</label><select data-q="st">${o(ST,x.st)}</select><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" data-q="inc" style="width:auto"${x.inc?' checked':''}> Include in Compile</label><label>Statistics</label><div>${tot(x)} words · created ${new Date(x.cr).toLocaleDateString()}</div>`}
+function applyView(){
+ const r=document.documentElement.style;r.setProperty('--ff',P.ff);r.setProperty('--fs',P.fs);r.setProperty('--ls',P.ls);r.setProperty('--z',P.z);
+ $('#ff').value=P.ff;$('#fz').value=P.fs;$('#fl').value=P.ls;$('#zm').value=Math.round(P.z*100)}
+
+/* ---------- Events ---------- */
+const opt=(a,f)=>a.map(v=>`<option value="${v}">${f?f(v):v}</option>`).join('');
+$('#fz').innerHTML=opt([12,13,14,15,16,17,18,20,22,24]);$('#fl').innerHTML=opt([1,1.15,1.5,2],v=>v+'x');$('#zm').innerHTML=opt([70,80,90,100,125,150,175,200],v=>v+'%');
+$('#bB').onclick=()=>tgl('b');$('#bI').onclick=()=>tgl('i');
+$('#bl').onclick=e=>{
+ const t=e.target.closest('[data-tg]');if(t){P.open[t.dataset.tg]=!P.open[t.dataset.tg];rBnd();return}
+ const r=e.target.closest('.br');if(r){go(r.dataset.id);if(!wide())shutP()}};
+$$('#tbar [data-m]').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;rMain();rHdr();dirty()});
+$('#hb').onclick=()=>{if(P.hp>0){P.hp--;go(P.h[P.hp],0)}};
+$('#hf').onclick=()=>{if(P.hp<P.h.length-1){P.hp++;go(P.h[P.hp],0)}};
+function flat(){const a=[],w=id=>{a.push(id);it(id).kids.forEach(w)};['draft','research','trash'].forEach(w);return a}
+$('#hu').onclick=()=>{const f=flat(),i=f.indexOf(P.sel);if(i>0)go(f[i-1])};
+$('#hd').onclick=()=>{const f=flat(),i=f.indexOf(P.sel);if(i<f.length-1)go(f[i+1])};
+$('#qs').onclick=()=>menu('Go to…',flat().filter(i=>!it(i).r).slice(0,100).map(i=>[esc(it(i).title),()=>go(i)]));
+$('#ht').addEventListener('input',e=>{const x=it(P.sel);x.title=e.target.textContent;$('#qs').textContent=x.title;rBnd();dirty()});
+$('#ht').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+function sv(s){
+ const c=s.cloneNode(true);c.querySelectorAll('[data-s]').forEach(e=>{e.setAttribute(e.dataset.a,e.dataset.s);e.removeAttribute('data-s')});
+ const x=it(s.dataset.id);x.html=c.innerHTML;x.md=Date.now()}
+$('#main').addEventListener('input',e=>{
+ const f=e.target.closest('[data-f]');
+ if(f){it(f.dataset.id)[f.dataset.f]=f.textContent;if(f.dataset.f==='title')rBnd();dirty();return}
+ const s=e.target.closest('.sec');if(s){sv(s);wc();dirty()}});
+$('#main').onclick=e=>{
+ const o=e.target.closest('[data-open]');if(o){go(o.dataset.open);return}
+ const c=e.target.closest('.cd,tr[data-id]');
+ if(c){P.insp=c.dataset.id;$$('#main .cd,#main tr[data-id]').forEach(n=>n.classList.toggle('on',n===c));rIns()}};
+$('#ib').addEventListener('input',e=>{
+ const q=e.target.dataset.q;if(!q)return;const x=it(P.insp)||it(P.sel);
+ x[q]=q==='inc'?(e.target.checked?1:0):(q==='lb'||q==='st')?+e.target.value:e.target.value;x.md=Date.now();
+ if(q==='lb')rBnd();
+ if(q!=='notes'&&P.mode!=='d'&&it(P.sel).t==='f')rMain();
+ dirty()});
+function cmd(c,v){
+ if(!$('#ed'))return;if(!rg){toast('Tap in the text first');return}
+ const s=getSelection();s.removeAllRanges();s.addRange(rg);document.execCommand(c,false,v)}
+$('#fmt').addEventListener('mousedown',e=>{if(e.target.tagName!=='SELECT')e.preventDefault()});
+$('#fmt').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)cmd(b.dataset.c)});
+$('#fp').onchange=e=>cmd('formatBlock','<'+e.target.value+'>');
+$('#ff').onchange=e=>{P.ff=e.target.value;applyView();dirty()};
+$('#fz').onchange=e=>{P.fs=+e.target.value;applyView();dirty()};
+$('#fl').onchange=e=>{P.ls=+e.target.value;applyView();dirty()};
+$('#zm').onchange=e=>{P.z=+e.target.value/100;applyView();dirty()};
+document.addEventListener('selectionchange',()=>{
+ const s=getSelection(),ed=$('#ed');
+ if(s.rangeCount&&ed&&ed.contains(s.anchorNode)){
+  rg=s.getRangeAt(0).cloneRange();const t=s.toString();$('#wc').textContent=t?words(t)+' of '+TW+' words':TW+' words';
+  ['bold','italic','underline'].forEach(c=>{const b=$('#fmt [data-c="'+c+'"]');if(b)b.classList.toggle('on',document.queryCommandState(c))});
+  const v=(document.queryCommandValue('formatBlock')||'p').toLowerCase().replace(/[<>]/g,'');$('#fp').value=['h1','h2','h3','blockquote'].includes(v)?v:'p'}});
+
+/* ---------- Binder actions ---------- */
+function add(t){
+ const s=it(P.sel);let par,idx=null;
+ if(inTrash(s.id))par='draft';else if(s.t==='f'){par=s.id;P.open[s.id]=1}else{par=s.parent;idx=it(par).kids.indexOf(s.id)+1}
+ go(mk(t,t==='f'?'Untitled Folder':'Untitled Document',par,idx));dirty()}
+function rm(id){const x=it(id);x.kids.slice().forEach(rm);const p=it(x.parent);p.kids.splice(p.kids.indexOf(id),1);delete P.items[id]}
+function del(id){const p=it(id).parent;rm(id);P.h=P.h.filter(i=>it(i));P.hp=P.h.length-1;go(p,0);dirty()}
+function act(a){
+ const id=P.sel,x=it(id);if(x.r){toast('Select an item in the binder first');return}
+ const p=it(x.parent),i=p.kids.indexOf(id);
+ if(a==='up'&&i>0){p.kids.splice(i,1);p.kids.splice(i-1,0,id)}
+ else if(a==='dn'&&i<p.kids.length-1){p.kids.splice(i,1);p.kids.splice(i+1,0,id)}
+ else if(a==='in'&&i>0&&it(p.kids[i-1]).t==='f'){const f=p.kids[i-1];p.kids.splice(i,1);it(f).kids.push(id);x.parent=f;P.open[f]=1}
+ else if(a==='out'&&p.id==='trash'){p.kids.splice(i,1);it('draft').kids.push(id);x.parent='draft';toast('Restored to Draft')}
+ else if(a==='out'&&!p.r){const g=it(p.parent),gi=g.kids.indexOf(p.id);p.kids.splice(i,1);g.kids.splice(gi+1,0,id);x.parent=g.id}
+ else if(a==='tr'){
+  if(inTrash(id)){menu('Delete “'+esc(x.title)+'” permanently?',[['Delete',()=>del(id)],['Cancel',()=>{}]]);return}
+  p.kids.splice(i,1);it('trash').kids.push(id);x.parent='trash';go(p.kids[i]||p.kids[i-1]||p.id,0);dirty();return}
+ all();dirty()}
+$('#bf').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=b.dataset.b;a==='add'?add('d'):a==='addf'?add('f'):a==='more'?fileMenu():act(a)};
+$('#bAdd').onclick=()=>add('d');
+$('#bAddM').onclick=()=>menu('Add',[['New Text',()=>add('d')],['New Folder',()=>add('f')]]);
+$('#bCp').onclick=()=>compSheet();
+
+/* ---------- Sheets ---------- */
+const shut=()=>$('#sheet').hidden=true;
+function sheet(t,h){$('#sc2').innerHTML='<h3>'+t+'</h3>'+h;$('#sheet').hidden=false}
+function menu(t,l){MN=l;sheet(t,l.map((m,i)=>`<button class="mi" data-mi="${i}">${m[0]}</button>`).join(''))}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')shut()};
+$('#sc2').addEventListener('click',e=>{
+ const b=e.target.closest('[data-mi]');if(b){shut();MN[+b.dataset.mi][1]();return}
+ if(e.target.id==='cgo'){shut();doCompile()}});
+$('#sc2').addEventListener('input',e=>{
+ const k=e.target.dataset.k;if(k){P.meta[k]=e.target.value;dirty()}
+ if(e.target.id==='ctp'){P.tp=e.target.checked?1:0;dirty()}});
+const FD=[['title','Title'],['author','Author (separate with ;)'],['description','Description','t'],['language','Language'],['date','Date'],['isbn','ISBN'],['publisher','Publisher'],['series','Series'],['volume','Volume'],['rights','Rights']];
+function settings(){sheet('Project Settings',FD.map(([k,l,t])=>`<label>${l}</label>${t?`<textarea data-k="${k}" rows="3">${esc(P.meta[k])}</textarea>`:`<input data-k="${k}" value="${esc(P.meta[k])}">`}`).join(''))}
+function compSheet(){sheet('Compile',`<p>Compile the Draft into an EPUB 3 file. Items marked “Include in Compile” are exported in binder order.</p><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" id="ctp" style="width:auto"${P.tp?' checked':''}> Insert title page</label><button class="mi pri" id="cgo">Compile to EPUB</button>`)}
+function fileMenu(){menu('Project',[
+ ['Open EPUB…',()=>$('#fi').click()],
+ ['Project Settings…',settings],
+ ['Compile…',compSheet],
+ ['Empty Trash',()=>menu('Delete everything in Trash?',[['Empty Trash',()=>{it('trash').kids.slice().forEach(rm);P.h=P.h.filter(i=>it(i));P.hp=P.h.length-1;all();dirty()}],['Cancel',()=>{}]])],
+ ['Toggle dark / light',()=>{const d=document.documentElement;d.dataset.theme=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'}],
+ ['New Project',()=>menu('Replace the current project with a new empty one?',[['Start new project',()=>{fresh();boot();dirty()}],['Cancel',()=>{}]])]])}
+$('#fi').onchange=async()=>{
+ const f=$('#fi').files[0];$('#fi').value='';if(!f)return;
+ const oP=P,oA=A;
+ try{toast('Opening…',1500);await importEpub(await f.arrayBuffer(),f.name.replace(/\.epub$/i,''));boot();dirty();toast('Imported '+it('draft').kids.length+' sections into Draft')}
+ catch(e){P=oP;A=oA;toast('Could not open: '+e.message,5000)}};
+
+/* ---------- EPUB import ---------- */
+const xml=s=>new DOMParser().parseFromString(s,'application/xml'),bad=d=>d.getElementsByTagName('parsererror').length>0;
 const res=(b,h)=>{const o=[];for(const s of(b.replace(/[^/]*$/,'')+h).split('/')){if(s==='..')o.pop();else if(s!=='.')o.push(s)}return o.join('/')};
 const rel=(a,b)=>{const x=a.split('/').slice(0,-1),y=b.split('/');let i=0;while(i<x.length&&i<y.length-1&&x[i]===y[i])i++;return'../'.repeat(x.length-i)+y.slice(i).join('/')};
-const X=(t,b,css='')=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>${esc(t)}</title>${css}</head><body>\n${b}\n</body></html>`;
-const byId=id=>S.doc.querySelector('[id="'+id+'"]');
-function spine(){
- const man={};S.doc.querySelectorAll('manifest>item').forEach(i=>man[i.getAttribute('id')]=i);
- return[...S.doc.querySelectorAll('spine>itemref')].map(r=>man[r.getAttribute('idref')]).filter(i=>i&&/html/.test(i.getAttribute('media-type')||'')).map(i=>({id:i.getAttribute('id'),path:res(S.opf,decodeURIComponent(i.getAttribute('href')))}))}
-function chTitle(c,i){
- const d=new DOMParser().parseFromString(txt(c.path),'text/html');
- const h=d.body.querySelector('h1,h2,h3')||d.querySelector('title');
- const t=(h&&h.textContent||'').trim().replace(/\s+/g,' ');
- return t||('Capítulo '+(i+1))}
-function url(f){
- if(S.urls.has(f))return S.urls.get(f);
- const d=S.files.get(f);if(!d)return null;
- let s='';for(let i=0;i<d.length;i+=32768)s+=String.fromCharCode.apply(null,d.subarray(i,i+32768));
- const m={jpg:'jpeg',jpeg:'jpeg',png:'png',gif:'gif',webp:'webp',svg:'svg+xml'}[f.split('.').pop().toLowerCase()]||'png';
- const u='data:image/'+m+';base64,'+btoa(s);S.urls.set(f,u);return u}
+async function importEpub(buf,name){
+ const F=await readZip(buf),T=p=>dec.decode(F.get(p)||new Uint8Array());
+ const c=xml(T('META-INF/container.xml'));if(bad(c)||!c.getElementsByTagName('rootfile')[0])throw Error('missing container.xml');
+ const opf=c.getElementsByTagName('rootfile')[0].getAttribute('full-path'),d=xml(T(opf));if(bad(d))throw Error('invalid OPF');
+ const g=n=>[...d.getElementsByTagName('dc:'+n)].map(e=>e.textContent.trim()),mt=n=>{const e=d.querySelector('meta[name="'+n+'"]');return e?e.getAttribute('content'):''};
+ const man={},items=[...d.querySelectorAll('manifest>item')];items.forEach(i=>man[i.getAttribute('id')]=i);
+ const ph=i=>res(opf,decodeURIComponent(i.getAttribute('href'))),isNav=i=>/nav/.test(i.getAttribute('properties')||'');
+ const ref=[...d.querySelectorAll('spine>itemref')].map(r=>man[r.getAttribute('idref')]).filter(i=>i&&/html/.test(i.getAttribute('media-type')||'')&&!isNav(i));
+ if(!ref.length)throw Error('no chapters found');
+ blank();
+ const uid=d.documentElement.getAttribute('unique-identifier'),ue=uid&&d.querySelector('[id="'+uid+'"]');
+ Object.assign(P.meta,{title:g('title')[0]||name,author:g('creator').join('; '),language:g('language')[0]||'en',description:g('description')[0]||'',date:g('date')[0]||'',publisher:g('publisher')[0]||'',rights:g('rights')[0]||'',isbn:(g('identifier').find(s=>/isbn/i.test(s))||'').replace(/^urn:isbn:/i,''),series:mt('calibre:series'),volume:mt('calibre:series_index')});
+ if(ue)P.meta.uid=ue.textContent.trim();
+ const cv=d.querySelector('manifest>item[properties~="cover-image"]')||man[mt('cover')];if(cv)P.cover=ph(cv);
+ const skip=new Set([opf,'mimetype']);ref.forEach(i=>skip.add(ph(i)));
+ items.forEach(i=>{if(isNav(i)||i.getAttribute('media-type')==='application/x-dtbncx+xml')skip.add(ph(i))});
+ F.forEach((v,k)=>{if(!skip.has(k)&&!k.startsWith('META-INF/'))A.set(k,v)});
+ ref.forEach((i,n)=>{
+  const p=ph(i),src=T(p);let dd=new DOMParser().parseFromString(src,'application/xhtml+xml');if(bad(dd))dd=new DOMParser().parseFromString(src,'text/html');
+  const b=dd.body;
+  b.querySelectorAll('img,image').forEach(e=>{const a=['src','xlink:href','href'].find(a=>e.hasAttribute(a));if(!a)return;let q='';try{q=res(p,decodeURIComponent(e.getAttribute(a)))}catch(x){}if(A.has(q)){e.setAttribute('data-p',q);e.setAttribute('data-a',a)}});
+  const h=[...b.childNodes].map(nd=>ser(nd).replace(NSRE,'')).join(''),hh=b.querySelector('h1,h2,h3')||dd.querySelector('title');
+  const t=((hh&&hh.textContent)||'').trim().replace(/\s+/g,' ')||('Section '+(n+1));
+  mk('d',t,'draft',null,{html:h,src,path:p})});
+ P.tp=0;P.sel=P.insp=it('draft').kids[0];P.h=[P.sel];P.hp=0}
 
-/* ---------- Abrir / criar ---------- */
-function init(files){
- S={files,urls:new Map(),mode:'v',cur:-1,dirty:false,toc:false};
- const c=xml(txt('META-INF/container.xml'));
- if(bad(c)||!c.getElementsByTagName('rootfile')[0])throw Error('container.xml inválido');
- S.opf=c.getElementsByTagName('rootfile')[0].getAttribute('full-path');
- S.doc=xml(txt(S.opf));if(bad(S.doc))throw Error('arquivo OPF inválido');
- S.ch=spine();if(!S.ch.length)throw Error('nenhum capítulo encontrado');
- $('#start').hidden=true;$('#app').hidden=false;
- setMode('v',true);fillMeta();go(0)}
-async function openBuf(buf){try{init(await readZip(buf))}catch(e){toast('Erro ao abrir: '+e.message,5000)}}
-function newBook(){
- const id='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():Date.now());
- const f=new Map();
- f.set('META-INF/container.xml',enc.encode('<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'));
- f.set('OEBPS/content.opf',enc.encode(`<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${id}</dc:identifier><dc:title>Novo livro</dc:title><dc:language>pt-BR</dc:language></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="cap1" href="cap1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="cap1"/></spine></package>`));
- f.set('OEBPS/cap1.xhtml',enc.encode(X('Capítulo 1','<h1>Capítulo 1</h1>\n<p>Comece a escrever aqui.</p>')));
- f.set('OEBPS/nav.xhtml',enc.encode(X('Sumário','<nav epub:type="toc"><h1>Sumário</h1><ol><li><a href="cap1.xhtml">Capítulo 1</a></li></ol></nav>')));
- try{init(f);S.toc=true;draft()}catch(e){toast('Erro: '+e.message)}}
+/* ---------- Compile (export) ---------- */
+const MT={xhtml:'application/xhtml+xml',html:'application/xhtml+xml',css:'text/css',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',ttf:'font/ttf',otf:'font/otf',woff:'font/woff',woff2:'font/woff2',js:'text/javascript',mp3:'audio/mpeg',mp4:'video/mp4'};
+const mtype=p=>MT[p.split('.').pop().toLowerCase()]||'application/octet-stream';
+const X=(t,b,css='')=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="utf-8"/><title>${esc(t)}</title>${css}</head><body>\n${b}\n</body></html>`;
+const merge=(o,inner)=>o.replace(/(<body[^>]*>)[\s\S]*(<\/body\s*>)/i,(m,a,b)=>a+'\n'+inner+'\n'+b);
+function toX(h){const d=document.createElement('div');d.innerHTML=h||'';d.querySelectorAll('[data-p]').forEach(e=>{e.removeAttribute('data-p');e.removeAttribute('data-a');e.removeAttribute('data-s')});return[...d.childNodes].map(n=>ser(n).replace(NSRE,'')).join('')}
+const DCSS='body{font-family:serif;line-height:1.5;margin:5%}h1,h2,h3{text-align:center;line-height:1.2}h1.part{margin:30% 0 10%}p{margin:0;text-indent:1.4em;text-align:justify}blockquote{margin:1em 2em;font-style:italic}img{max-width:100%}.author{text-align:center;text-indent:0}';
+async function compile(){
+ const OPF='OEBPS/content.opf',NAV='OEBPS/nav.xhtml',CS='OEBPS/Styles/style.css',m=P.meta,mf=[],sp=[],shown=new Set(),files=[],ch=[];let n=0,coverId='';
+ const add=(p,type,props)=>{const id='f'+(++n);mf.push(`<item id="${id}" href="${esc(encodeURI(rel(OPF,p)))}" media-type="${type||mtype(p)}"${props?` properties="${props}"`:''}/>`);return id};
+ const link=p=>`<link rel="stylesheet" type="text/css" href="${rel(p,CS)}"/>`;
+ (function w(id){it(id).kids.forEach(k=>{const x=it(k);if(!x.inc)return;ch.push(x);w(k)})})('draft');
+ if(P.tp){const p='OEBPS/Text/title.xhtml';files.push([p,X(m.title,`<h1>${esc(m.title)}</h1>\n<p class="author">${esc(m.author)}</p>`,link(p))]);sp.push(add(p))}
+ for(const x of ch){
+  if(x.t==='d'&&!txt(x.html).trim()&&!/<img|<image|<svg/.test(x.html))continue;
+  x.path=x.path||'OEBPS/Text/'+x.id+'.xhtml';shown.add(x.id);
+  const body=(x.t==='f'?`<h1 class="part">${esc(x.title)}</h1>\n`:'')+toX(x.html);
+  files.push([x.path,x.t==='d'&&x.src&&/<body[\s>]/i.test(x.src)?merge(x.src,body):X(x.title,body,link(x.path))]);sp.push(add(x.path))}
+ if(!sp.length)throw Error('the Draft has no text to compile');
+ const nl=id=>{const k=it(id).kids.filter(c=>shown.has(c));return k.length?'<ol>'+k.map(c=>`<li><a href="${esc(encodeURI(rel(NAV,it(c).path)))}">${esc(it(c).title)}</a>${nl(c)}</li>`).join('')+'</ol>':''};
+ const navHtml=nl('draft')||`<ol><li><a href="${esc(encodeURI(rel(NAV,files[0][0])))}">${esc(m.title)}</a></li></ol>`;
+ add(NAV,'application/xhtml+xml','nav');
+ if(!A.has(CS)){add(CS);files.push([CS,DCSS])}
+ A.forEach((v,k)=>{const id=add(k,null,k===P.cover?'cover-image':'');if(k===P.cover)coverId=id;files.push([k,v])});
+ const dcs=(t,v)=>v?`<dc:${t}>${esc(v)}</dc:${t}>`:'';
+ const opf=`<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${esc(m.uid)}</dc:identifier>${m.isbn?`<dc:identifier>urn:isbn:${esc(m.isbn)}</dc:identifier>`:''}${dcs('title',m.title)}${(m.author||'').split(';').map(a=>dcs('creator',a.trim())).join('')}${dcs('language',m.language||'en')}${dcs('publisher',m.publisher)}${dcs('description',m.description)}${dcs('date',m.date)}${dcs('rights',m.rights)}<meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta>${m.series?`<meta name="calibre:series" content="${esc(m.series)}"/><meta name="calibre:series_index" content="${esc(m.volume||'1')}"/>`:''}${coverId?`<meta name="cover" content="${coverId}"/>`:''}</metadata><manifest>${mf.join('')}</manifest><spine>${sp.map(i=>`<itemref idref="${i}"/>`).join('')}</spine></package>`;
+ const out=[['mimetype',enc.encode('application/epub+zip')],['META-INF/container.xml',enc.encode('<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')],[OPF,enc.encode(opf)],[NAV,enc.encode(X('Contents',`<nav epub:type="toc" id="toc"><h1>Contents</h1>${navHtml}</nav>`))]];
+ files.forEach(([p,v])=>out.push([p,typeof v==='string'?enc.encode(v):v]));
+ return writeZip(out)}
+const slug=s=>(s||'book').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'book';
+async function doCompile(){
+ try{toast('Compiling…',1500);$$('#ed .sec').forEach(sv);const b=await compile();await saveBlob(b,slug(P.meta.title)+'.epub');dirty()}
+ catch(e){toast('Compile failed: '+e.message,6000)}}
+async function saveBlob(b,n){
+ let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:n,data:b});toast('EPUB saved')}catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'Saving is not available in this app. Open the link in your browser.':'Could not save: '+(e&&e.message||e),6000)}}
+ else if(window.Android){const r=new FileReader();r.onload=()=>window.Android.save(n,String(r.result).split(',')[1]);r.readAsDataURL(b)}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();toast('EPUB saved')}}
 
-/* ---------- Edição ---------- */
-const W=()=>$('#ifr').contentWindow;
-const merge=(o,inner)=>/<body[\s>]/i.test(o)?o.replace(/(<body[^>]*>)[\s\S]*(<\/body\s*>)/i,(m,a,b)=>a+'\n'+inner+'\n'+b):X('',inner);
-function readV(){
- const b=$('#ifr').contentDocument.body.cloneNode(true);
- b.querySelectorAll('[data-o]').forEach(e=>{e.setAttribute(e.getAttribute('data-a'),e.getAttribute('data-o'));e.removeAttribute('data-o');e.removeAttribute('data-a')});
- return[...b.childNodes].map(n=>ser(n).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g,'')).join('')}
-function commit(){
- if(!S||S.cur<0)return;
- const p=S.ch[S.cur].path;
- if(S.mode==='v'){if(!S.dirty)return;const s=merge(txt(p),readV());put(p,s);$('#code').value=s;S.dirty=false}
- else put(p,$('#code').value)}
-function renderV(){
- const p=S.ch[S.cur].path,src=$('#code').value;
- let d=new DOMParser().parseFromString(src,'application/xhtml+xml');
- if(bad(d))d=new DOMParser().parseFromString(src,'text/html');
- let css='';
- d.querySelectorAll('link[rel~="stylesheet"]').forEach(l=>{const f=res(p,l.getAttribute('href')||'');if(S.files.has(f))css+=txt(f)+'\n'});
- d.querySelectorAll('style').forEach(s=>css+=s.textContent+'\n');
- const b=d.body;
- b.querySelectorAll('img,image').forEach(e=>{
-  const a=['src','xlink:href','href'].find(a=>e.hasAttribute(a));if(!a)return;
-  const o=e.getAttribute(a);let u=null;try{u=url(res(p,decodeURIComponent(o)))}catch(x){}
-  if(u){e.setAttribute('data-o',o);e.setAttribute('data-a',a);e.setAttribute(a,u)}});
- const html=[...b.childNodes].map(ser).join('');
- $('#ifr').srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${BASE}</style><style>${css.replace(/<\/style/gi,'')}</style></head><body contenteditable="true" class="${esc(b.getAttribute('class')||'')}">${html}</body></html>`}
-$('#ifr').addEventListener('load',()=>{
- const d=$('#ifr').contentDocument;if(!d)return;
- try{d.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
- d.body.addEventListener('input',()=>{S.dirty=true;draft()})});
-$('#code').addEventListener('input',()=>draft());
-function go(i){
- commit();S.cur=i;
- $('#code').value=txt(S.ch[i].path);
- if(S.mode==='v')renderV();
- head()}
-function head(){$('#t1').textContent=G.title()||'Sem título';$('#t2').textContent=S.cur>=0?chTitle(S.ch[S.cur],S.cur):''}
-function setMode(m,force){
- if(!force&&m===S.mode)return;
- if(!force){
-  if(m==='c'){commit()}
-  else{
-   const s=$('#code').value;
-   if(bad(new DOMParser().parseFromString(s,'application/xhtml+xml'))){toast('O XHTML tem erro. Corrija antes de voltar ao Visual.',4500);return}
-   put(S.ch[S.cur].path,s);S.dirty=false}}
- S.mode=m;
- $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
- $('#ifr').hidden=m==='c';$('#code').hidden=m==='v';$('#tb').classList.toggle('off',m==='c');$('#lk').hidden=true;
- if(!force&&S.cur>=0){if(m==='v')renderV()}}
-$$('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-
-/* barra de ferramentas */
-const exec=(c,v)=>{W().focus();W().document.execCommand(c,false,v);S.dirty=true;draft()};
-$('#tb').addEventListener('mousedown',e=>{if(e.target.tagName!=='SELECT')e.preventDefault()});
-$$('#tb [data-c]').forEach(b=>b.onclick=()=>exec(b.dataset.c));
-$('#blk').onchange=e=>exec('formatBlock','<'+e.target.value+'>');
-let rng=null;
-$('#bLink').onclick=()=>{const s=W().getSelection();rng=s.rangeCount?s.getRangeAt(0).cloneRange():null;$('#lk').hidden=false;$('#lu').value='';$('#lu').focus()};
-$('#lx').onclick=()=>$('#lk').hidden=true;
-$('#lok').onclick=()=>{
- const u=$('#lu').value.trim();$('#lk').hidden=true;if(!u)return;
- W().focus();if(rng){const s=W().getSelection();s.removeAllRanges();s.addRange(rng)}
- exec('createLink',u)};
-
-/* ---------- Capítulos ---------- */
-function list(){
- $('#cl').innerHTML=S.ch.map((c,i)=>`<li class="c${i===S.cur?' on':''}" data-i="${i}"><span class="n">${i+1}</span><span class="tt">${esc(chTitle(c,i))}</span><button data-a="u">↑</button><button data-a="d">↓</button><button data-a="x">✕</button></li>`).join('')}
-$('#cl').onclick=e=>{
- const li=e.target.closest('li');if(!li)return;
- const i=+li.dataset.i,a=e.target.dataset.a;
- if(!a){go(i);$('#pc').hidden=true;return}
- if(a==='x'){if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Excluir?';return}del(i);return}
- move(i,a==='u'?-1:1)};
-const iref=id=>[...S.doc.querySelectorAll('spine>itemref')].find(r=>r.getAttribute('idref')===id);
-function reload(cur){S.ch=spine();S.toc=true;S.cur=Math.max(0,Math.min(S.ch.findIndex(c=>c.id===cur),S.ch.length-1));list();draft()}
-function move(i,d){
- const a=S.ch[i],b=S.ch[i+d];if(!b)return;commit();
- const cur=S.ch[S.cur].id,ra=iref(a.id),rb=iref(b.id);
- d>0?rb.after(ra):rb.before(ra);
- reload(cur);S.cur=S.ch.findIndex(c=>c.id===cur);list()}
-function del(i){
- if(S.ch.length<2){toast('O livro precisa de ao menos um capítulo.');list();return}
- commit();const c=S.ch[i],curId=S.ch[S.cur].id;
- iref(c.id).remove();const it=byId(c.id);if(it)it.remove();S.files.delete(c.path);
- const keep=curId===c.id?(S.ch[i+1]||S.ch[i-1]).id:curId;
- S.ch=spine();S.toc=true;S.cur=-1;go(Math.max(0,S.ch.findIndex(x=>x.id===keep)));list();draft()}
-$('#bAdd').onclick=()=>{
- commit();
- const cp=S.ch[S.cur].path,dir=cp.replace(/[^/]*$/,'');
- const css=(txt(cp).match(/<link[^>]*>/g)||[]).join('');
- let n=S.ch.length+1,id,path;
- do{id='cap'+n;path=dir+id+'.xhtml';n++}while(S.files.has(path)||byId(id));
- put(path,X('Novo capítulo','<h1>Novo capítulo</h1>\n<p></p>',css));
- const man=S.doc.querySelector('manifest'),ns=man.namespaceURI;
- const it=S.doc.createElementNS(ns,'item');it.setAttribute('id',id);it.setAttribute('href',rel(S.opf,path));it.setAttribute('media-type','application/xhtml+xml');man.appendChild(it);
- const r=S.doc.createElementNS(ns,'itemref');r.setAttribute('idref',id);S.doc.querySelector('spine').appendChild(r);
- S.ch=spine();S.toc=true;S.cur=-1;go(S.ch.length-1);list();draft();$('#pc').hidden=true;toast('Capítulo criado')};
-
-/* ---------- Metadados ---------- */
-const DC='http://purl.org/dc/elements/1.1/';
-const mt=()=>S.doc.querySelector('metadata');
-const getDC=n=>[...S.doc.getElementsByTagName('dc:'+n)].map(e=>e.textContent.trim());
-function setDC(n,vals){
- vals=vals.map(v=>v.trim()).filter(Boolean);
- const ex=[...S.doc.getElementsByTagName('dc:'+n)];
- vals.forEach((v,i)=>{if(ex[i])ex[i].textContent=v;else{const e=S.doc.createElementNS(DC,'dc:'+n);e.textContent=v;mt().appendChild(e)}});
- ex.slice(vals.length).forEach(e=>e.remove())}
-const getM=n=>{const e=S.doc.querySelector('metadata>meta[name="'+n+'"]');return e?e.getAttribute('content'):''};
-function setM(n,v){
- const e=S.doc.querySelector('metadata>meta[name="'+n+'"]');v=v.trim();
- if(!v){if(e)e.remove();return}
- if(e)e.setAttribute('content',v);else{const m=S.doc.createElementNS(mt().namespaceURI,'meta');m.setAttribute('name',n);m.setAttribute('content',v);mt().appendChild(m)}}
-const isbnEl=()=>[...S.doc.getElementsByTagName('dc:identifier')].find(e=>/isbn/i.test(e.textContent));
-const FD=[['title','Título'],['author','Autor'],['description','Descrição','t'],['language','Idioma'],['date','Data'],['isbn','ISBN / identificador'],['publisher','Editora'],['subjects','Assunto / tags (separe por vírgula)'],['series','Série / coleção'],['volume','Volume'],['rights','Direitos']];
-const G={title:()=>getDC('title')[0]||'',author:()=>getDC('creator').join('; '),description:()=>getDC('description')[0]||'',language:()=>getDC('language')[0]||'',date:()=>getDC('date')[0]||'',isbn:()=>{const e=isbnEl();return e?e.textContent.trim().replace(/^urn:isbn:/i,''):''},publisher:()=>getDC('publisher')[0]||'',subjects:()=>getDC('subject').join(', '),series:()=>getM('calibre:series'),volume:()=>getM('calibre:series_index'),rights:()=>getDC('rights')[0]||''};
-const P={title:v=>setDC('title',[v]),author:v=>setDC('creator',v.split(';')),description:v=>setDC('description',[v]),language:v=>setDC('language',[v]),date:v=>setDC('date',[v]),
- isbn:v=>{v=v.trim();const e=isbnEl();if(e){if(v)e.textContent=/^urn:/i.test(v)?v:'urn:isbn:'+v;else if(!e.getAttribute('id'))e.remove()}else if(v){const n=S.doc.createElementNS(DC,'dc:identifier');n.textContent='urn:isbn:'+v;mt().appendChild(n)}},
- publisher:v=>setDC('publisher',[v]),subjects:v=>setDC('subject',v.split(',')),series:v=>setM('calibre:series',v),volume:v=>setM('calibre:series_index',v),rights:v=>setDC('rights',[v])};
-$('#mf').innerHTML=FD.map(([k,l,t])=>`<label for="m_${k}">${l}</label>${t?`<textarea id="m_${k}" rows="3"></textarea>`:`<input id="m_${k}">`}`).join('');
-function fillMeta(){FD.forEach(([k])=>$('#m_'+k).value=G[k]())}
-FD.forEach(([k])=>$('#m_'+k).addEventListener('input',e=>{if(!S)return;P[k](e.target.value);if(k==='title')head();draft()}));
-
-/* ---------- Exportar e rascunho ---------- */
-function navRegen(f){
- const it=S.doc.querySelector('manifest>item[properties~="nav"]');if(!it)return;
- const np=res(S.opf,decodeURIComponent(it.getAttribute('href'))),src=dec.decode(f.get(np)||new Uint8Array());
- const li=S.ch.map((c,i)=>`<li><a href="${esc(rel(np,c.path))}">${esc(chTitle(c,i))}</a></li>`).join('\n');
- const out=src.replace(/(<nav[^>]*epub:type="toc"[^>]*>)[\s\S]*?(<\/nav>)/,(m,a,b)=>a+'\n<h1>Sumário</h1>\n<ol>\n'+li+'\n</ol>\n'+b);
- if(out!==src)f.set(np,enc.encode(out))}
-async function build(comp){
- commit();
- if((S.doc.documentElement.getAttribute('version')||'')[0]==='3'){
-  const iso=new Date().toISOString().slice(0,19)+'Z';
-  let m=[...S.doc.querySelectorAll('metadata>meta')].find(e=>e.getAttribute('property')==='dcterms:modified');
-  if(!m){m=S.doc.createElementNS(mt().namespaceURI,'meta');m.setAttribute('property','dcterms:modified');mt().appendChild(m)}
-  m.textContent=iso}
- const f=new Map(S.files);if(S.toc)navRegen(f);
- f.set(S.opf,enc.encode('<?xml version="1.0" encoding="utf-8"?>\n'+ser(S.doc).replace(/^<\?xml[^>]*\?>\s*/,'')));
- const l=[['mimetype',enc.encode('application/epub+zip')]];
- f.forEach((v,k)=>{if(k!=='mimetype')l.push([k,v])});
- return writeZip(l,comp)}
-function draft(){
- if(!S)return;
- $('#sv').textContent='Salvando rascunho…';clearTimeout(tm2);
- tm2=setTimeout(async()=>{try{const b=await build(false);await idb('readwrite','draft',{n:G.title()||'Sem título',t:Date.now(),b});$('#sv').textContent='Rascunho salvo'}catch(e){$('#sv').textContent=''}},1500)}
-$('#bExp').onclick=async()=>{
- try{
-  const b=await build(true),n=(G.title()||'livro').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')+'.epub';
-  let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
-  if(dl){
-   try{await dl.save({filename:n,data:b});toast('EPUB exportado')}
-   catch(e){if(e&&e.code==='declined')return;toast(e&&e.code==='host_unavailable'?'Este app não salva arquivos aqui. Abra o link no navegador do celular.':'Não foi possível salvar: '+(e&&e.message||e),6000)}}
-  else if(window.Android){const r=new FileReader();r.onload=()=>window.Android.save(n,String(r.result).split(',')[1]);r.readAsDataURL(b)}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();toast('EPUB exportado')}
- }catch(e){toast('Erro ao exportar: '+e.message,5000)}};
-
-/* ---------- Painéis e arquivos ---------- */
-$('#bChap').onclick=()=>{commit();list();$('#pc').hidden=false};
-$('#bMeta').onclick=()=>{fillMeta();$('#pm').hidden=false};
-$$('[data-x]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
-$$('.fi').forEach(i=>i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;$('#pc').hidden=true;openBuf(await f.arrayBuffer())});
-$('#bNew').onclick=newBook;$('#bNew2').onclick=()=>{$('#pc').hidden=true;newBook()};
-idb('readonly','draft').then(d=>{if(d&&d.b){const b=$('#rs');b.hidden=false;b.textContent='Continuar rascunho: '+d.n;b.onclick=async()=>openBuf(await d.b.arrayBuffer())}}).catch(()=>{});
+/* ---------- Start ---------- */
+function boot(){
+ try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+ if(!it(P.sel))P.sel=P.insp=it('draft').kids[0]||'draft';
+ all();applyView()}
+(async()=>{
+ try{const d=await idb('readonly','proj');if(d&&d.P&&d.P.items){P=d.P;A=d.A||new Map()}}catch(e){}
+ if(!P)fresh();boot()})();
 </script>
 </body>
 </html>
