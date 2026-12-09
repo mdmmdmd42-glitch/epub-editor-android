@@ -138,12 +138,25 @@ jobs:
 
               public class Bridge {
                   @JavascriptInterface
+                  public void open(String u) {
+                      try {
+                          Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(i);
+                      } catch (Exception e) {
+                          toast("Cannot open link");
+                      }
+                  }
+
+                  @JavascriptInterface
                   public void save(String name, String b64) {
                       try {
                           byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                          String lo = name.toLowerCase();
+                          String mime = lo.endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : lo.endsWith(".html") ? "text/html" : lo.endsWith(".md") ? "text/markdown" : lo.endsWith(".txt") ? "text/plain" : "application/epub+zip";
                           ContentValues v = new ContentValues();
                           v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                          v.put(MediaStore.Downloads.MIME_TYPE, "application/epub+zip");
+                          v.put(MediaStore.Downloads.MIME_TYPE, mime);
                           v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                           Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                           OutputStream o = getContentResolver().openOutputStream(u);
