@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - editor-epub.html
+      - android/**
+      - ci/**
       - .github/workflows/android-apk.yml
 
 permissions:
@@ -16,227 +18,71 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Verificar editor-epub.html
-        run: test -f editor-epub.html || { echo "Envie o arquivo editor-epub.html para a raiz do repositorio"; exit 1; }
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Gerar projeto Android
+      - name: Copy the page into the app (web-only code removed)
         run: |
-          P=android-build
-          mkdir -p $P/app/src/main/assets $P/app/src/main/java/br/sigil/epubeditor $P/app/src/main/res/drawable
-          cp editor-epub.html $P/app/src/main/assets/index.html
-
-          cat > $P/settings.gradle <<'EOF'
-          pluginManagement {
-              repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories { google(); mavenCentral() }
-          }
-          rootProject.name = 'EpubEditor'
-          include ':app'
-          EOF
-
-          cat > $P/build.gradle <<'EOF'
-          plugins { id 'com.android.application' version '8.5.2' apply false }
-          EOF
-
-          cat > $P/gradle.properties <<'EOF'
-          android.useAndroidX=true
-          org.gradle.jvmargs=-Xmx2g
-          EOF
-
-          cat > $P/app/build.gradle <<'EOF'
-          plugins { id 'com.android.application' }
-          android {
-              namespace 'br.sigil.epubeditor'
-              compileSdk 34
-              defaultConfig {
-                  applicationId 'br.sigil.epubeditor'
-                  minSdk 29
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
-          EOF
-
-          cat > $P/app/src/main/AndroidManifest.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:label="Editor EPUB"
-                  android:icon="@drawable/ic"
-                  android:allowBackup="true"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:windowSoftInputMode="adjustResize"
-                      android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > $P/app/src/main/res/drawable/ic.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#3F51B5" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#FFFFFF" android:pathData="M30,28h48v52h-48z"/>
-              <path android:fillColor="#3F51B5" android:pathData="M38,38h32v4h-32zM38,48h32v4h-32zM38,58h32v4h-32zM38,68h22v4h-22z"/>
-          </vector>
-          EOF
-
-          cat > $P/app/src/main/java/br/sigil/epubeditor/MainActivity.java <<'EOF'
-          package br.sigil.epubeditor;
-
-          import android.app.Activity;
-          import android.content.ContentValues;
-          import android.content.Intent;
-          import android.net.Uri;
-          import android.os.Bundle;
-          import android.os.Environment;
-          import android.provider.MediaStore;
-          import android.util.Base64;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebResourceResponse;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.Toast;
-          import androidx.webkit.WebViewAssetLoader;
-          import java.io.OutputStream;
-
-          public class MainActivity extends Activity {
-              private WebView wv;
-              private ValueCallback<Uri[]> cb;
-              private static final int PICK = 1;
-
-              public class Bridge {
-                  @JavascriptInterface
-                  public void open(String u) {
-                      try {
-                          Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
-                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(i);
-                      } catch (Exception e) {
-                          toast("Cannot open link");
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void save(String name, String b64) {
-                      try {
-                          byte[] data = Base64.decode(b64, Base64.DEFAULT);
-                          String lo = name.toLowerCase();
-                          String mime = lo.endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : lo.endsWith(".html") ? "text/html" : lo.endsWith(".md") ? "text/markdown" : lo.endsWith(".txt") ? "text/plain" : "application/epub+zip";
-                          ContentValues v = new ContentValues();
-                          v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                          v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                          v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                          Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                          OutputStream o = getContentResolver().openOutputStream(u);
-                          o.write(data);
-                          o.close();
-                          toast("Salvo em Downloads: " + name);
-                      } catch (Exception e) {
-                          toast("Erro ao salvar: " + e.getMessage());
-                      }
-                  }
-              }
-
-              private void toast(final String m) {
-                  runOnUiThread(new Runnable() {
-                      public void run() { Toast.makeText(MainActivity.this, m, Toast.LENGTH_LONG).show(); }
-                  });
-              }
-
-              @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  wv = new WebView(this);
-                  setContentView(wv);
-                  WebSettings s = wv.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(false);
-                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-                      .build();
-                  wv.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest r) {
-                          return loader.shouldInterceptRequest(r.getUrl());
-                      }
-                  });
-                  wv.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
-                          if (cb != null) cb.onReceiveValue(null);
-                          cb = c;
-                          Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                          i.addCategory(Intent.CATEGORY_OPENABLE);
-                          i.setType("*/*");
-                          startActivityForResult(Intent.createChooser(i, "Abrir EPUB"), PICK);
-                          return true;
-                      }
-                  });
-                  wv.addJavascriptInterface(new Bridge(), "Android");
-                  wv.loadUrl("https://appassets.androidplatform.net/assets/index.html");
-              }
-
-              @Override
-              protected void onActivityResult(int req, int res, Intent d) {
-                  super.onActivityResult(req, res, d);
-                  if (req == PICK && cb != null) {
-                      Uri[] r = null;
-                      if (res == RESULT_OK && d != null && d.getData() != null) r = new Uri[]{d.getData()};
-                      cb.onReceiveValue(r);
-                      cb = null;
-                  }
-              }
-          }
-          EOF
-
-      - name: Compilar APK
-        working-directory: android-build
+          mkdir -p android/app/src/main/assets
+          python3 ci/strip_web.py editor-epub.html android/app/src/main/assets/index.html
+      - name: Build APK
+        working-directory: android
         run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Renomear APK
-        run: cp android-build/app/build/outputs/apk/debug/app-debug.apk EditorEPUB.apk
-
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk EditorEPUB.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: EditorEPUB-apk
+          name: apk
           path: EditorEPUB.apk
-
-      - name: Publicar em Releases (apk-latest)
+      - name: Publish to Releases (apk-latest)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest EditorEPUB.apk --title "Editor EPUB (APK)" --notes "Build automatico do commit ${GITHUB_SHA::7}" --prerelease
+          gh release create apk-latest EditorEPUB.apk --title "Editor EPUB (APK)" --notes "Build of commit ${GITHUB_SHA::7}. Emulator test evidence is on the ci-logs branch." --prerelease
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install ws
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the app in an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          RUN_BASELINE: ${{ vars.RUN_BASELINE || '1' }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash ci/run_all.sh
+      - name: Publish test evidence to the ci-logs branch
+        if: always()
+        run: |
+          mkdir -p ci-out; cp -r ci-out /tmp/ci-out
+          git checkout --orphan ci-logs-tmp
+          git rm -rf . -q
+          cp -r /tmp/ci-out/* .
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "emulator evidence for ${GITHUB_SHA::7}"
+          git push -f origin HEAD:refs/heads/ci-logs
