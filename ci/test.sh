@@ -19,10 +19,13 @@ connect(){
 toasts(){ ev 'JSON.stringify(window.__t||[])'; }
 state(){ ev 'JSON.stringify({sections:(typeof P!=="undefined"&&P&&P.items)?P.items.draft.kids.length:null,title:(typeof P!=="undefined"&&P&&P.meta)?P.meta.title:null})'; }
 to_app(){ for i in 1 2 3 4; do focus | grep -q $PKG && return 0; adb shell input keyevent KEYCODE_BACK; sleep 1.3; done; }
+tap(){ python3 ci/tap.py "$1" 2>&1 | sed "s/^/[$L] /" | tee -a $R; return ${PIPESTATUS[0]}; }
+tap_or_click(){ tap "$1" || { say "   (could not touch it, using a script click instead)"; ev "document.querySelector(\"$1\").click();1" >/dev/null; }; }
 menu_open(){
-  ev 'document.getElementById("bB").click();1' >/dev/null; sleep 1
-  ev 'document.querySelector("[data-b=more]").click();1' >/dev/null; sleep 1
-  ev 'document.querySelector("[data-mi=\"0\"]").click();1' >/dev/null; sleep 3
+  tap_or_click "#bB"; sleep 1.2
+  tap_or_click "[data-b=more]"; sleep 1.2
+  shot "$1_menu"
+  tap_or_click "#sc2 .mi"; sleep 3
 }
 pick_step(){  # $1 = name
   shot "$1_picker"
@@ -48,7 +51,7 @@ cancel_step(){
 
 python3 ci/make_epub.py /tmp/test.epub >/dev/null
 adb push /tmp/test.epub /sdcard/Download/test.epub >/dev/null
-adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/test.epub >/dev/null 2>&1
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/test.epub >/dev/null 2>&1; sleep 12
 adb uninstall $PKG >/dev/null 2>&1
 say "install: $(adb install -r "$APK" 2>&1 | tail -1)"
 adb logcat -c; adb logcat -v time > $OUT/${L}_logcat.txt 2>&1 & LC=$!
@@ -59,7 +62,7 @@ say "webview: $(adb shell dumpsys webviewupdate | tr -d '\r' | grep -m1 'Current
 
 if [ "$FULL" = full ]; then
   say "start screen visible: $(ev 'JSON.stringify({start:!document.getElementById("start").hidden,text:document.getElementById("start").innerText.slice(0,200)})')"
-  ev 'document.getElementById("sOpen").click();1' >/dev/null; sleep 3
+  tap_or_click "#sOpen"; sleep 3
   pick_step start_open
   connect
 else
@@ -67,12 +70,15 @@ else
 fi
 for n in 1 2 3; do
   connect || break
-  if [ "$n" = 2 ]; then menu_open; cancel_step menu_$n_cancel; else menu_open; pick_step menu_$n; fi
+  if [ "$n" = 2 ]; then menu_open menu_$n; cancel_step menu_${n}_cancel; else menu_open menu_$n; pick_step menu_$n; fi
 done
 
 if [ "$FULL" = full ]; then
   connect
-  say "bold: $(ev '(async()=>{go(P.items.draft.kids[0]);await new Promise(x=>setTimeout(x,700));const s=document.querySelector("#ed .sec"),p=s.querySelector("p")||s,rg2=document.createRange();rg2.selectNodeContents(p);const g=getSelection();g.removeAllRanges();g.addRange(rg2);await new Promise(x=>setTimeout(x,600));document.querySelector("[data-c=bold]").click();await new Promise(x=>setTimeout(x,600));return JSON.stringify({boldInEditor:/<(b|strong)[ >]/.test(s.innerHTML),boldSavedInModel:/<(b|strong)[ >]/.test(P.items[s.dataset.id].html),sample:s.innerHTML.slice(0,140)})})()')"
+  ev 'document.getElementById("app").classList.remove("sb","si");1' >/dev/null; sleep 1
+  ev '(async()=>{go(P.items.draft.kids[0]);await new Promise(x=>setTimeout(x,700));const s=document.querySelector("#ed .sec"),p=s.querySelector("p")||s,rg2=document.createRange();rg2.selectNodeContents(p);const g=getSelection();g.removeAllRanges();g.addRange(rg2);await new Promise(x=>setTimeout(x,600));return "selected"})()' >/dev/null
+  tap_or_click "[data-c=bold]"; sleep 1
+  say "bold: $(ev 'JSON.stringify((()=>{const s=document.querySelector("#ed .sec");return {boldInEditor:/<(b|strong)[ >]/.test(s.innerHTML),boldSavedInModel:/<(b|strong)[ >]/.test(P.items[s.dataset.id].html),sample:s.innerHTML.slice(0,140)}})())')"
   ev 'document.getElementById("app").classList.remove("sb","si");1' >/dev/null; sleep 1; shot 10_editor
   ev 'go("draft");document.querySelector("[data-m=c]").click();1' >/dev/null; sleep 1.5; shot 11_corkboard
   ev 'document.querySelector("[data-m=o]").click();1' >/dev/null; sleep 1; shot 12_outline

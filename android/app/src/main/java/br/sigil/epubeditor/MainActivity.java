@@ -231,7 +231,16 @@ public class MainActivity extends Activity {
             }
             Intent c = Intent.createChooser(i, "Abrir EPUB");
             if (c == null) { toast("Could not build the file picker"); return; }
-            startActivityForResult(c, REQ_EPUB);
+            try {
+                startActivityForResult(c, REQ_EPUB);
+            } catch (ActivityNotFoundException | SecurityException e1) {
+                Log.w(TAG, "GET_CONTENT failed, trying OPEN_DOCUMENT", e1);
+                Intent d = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                d.addCategory(Intent.CATEGORY_OPENABLE);
+                d.setType("*/*");
+                d.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/epub+zip", "application/octet-stream"});
+                startActivityForResult(d, REQ_EPUB);
+            }
             toast("Picker opened");
         } catch (ActivityNotFoundException e) {
             Log.e(TAG, "no picker", e);
@@ -313,6 +322,7 @@ public class MainActivity extends Activity {
                 if (b64 == null) return "ERR:no data to save";
                 if (b64.length() > MAX_B64_CHARS) return "ERR:file is too large to save (" + (b64.length() / 1048576) + " MB)";
                 byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                if (data.length == 0) return "ERR:nothing to save: the data is empty or not valid base64";
                 String lo = name.toLowerCase(Locale.ROOT);
                 String mime = lo.endsWith(".docx") ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     : lo.endsWith(".html") ? "text/html"
