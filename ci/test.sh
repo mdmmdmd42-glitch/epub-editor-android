@@ -5,7 +5,7 @@ APK=$1; L=$2; FULL=$3
 OUT=ci-out; mkdir -p $OUT/shots; R=$OUT/report.txt
 PKG=br.sigil.epubeditor
 say(){ echo "[$L] $*" | tee -a $R; }
-shot(){ adb exec-out screencap -p > "$OUT/shots/${L}_$1.png" 2>/dev/null; }
+shot(){ dismiss >/dev/null; adb exec-out screencap -p > "$OUT/shots/${L}_$1.png" 2>/dev/null; }
 ev(){ node ci/cdp.js eval "$1" 2>&1 | tail -1; }
 alive(){ adb shell pidof $PKG | tr -d '\r'; }
 focus(){ adb shell dumpsys window | tr -d '\r' | grep -m1 mCurrentFocus | sed 's/.*{//;s/}.*//'; }
@@ -14,12 +14,13 @@ connect(){
   if [ -z "$P" ]; then say "APP IS NOT RUNNING (it closed)"; return 1; fi
   S=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o "webview_devtools_remote_$P" | head -1)
   adb forward --remove-all >/dev/null 2>&1; adb forward tcp:9222 localabstract:$S >/dev/null
-  ev 'window.__t=[];(()=>{const o=window.toast;if(!o)return;window.toast=function(m,ms){window.__t.push(m);return o.apply(this,arguments)}})();"patched"' >/dev/null
+  ev 'window.__t=[];if(!window.__p){window.__p=1;const o=window.toast;if(o)window.toast=function(m,ms){window.__t.push(m);return o.apply(this,arguments)}};"patched"' >/dev/null
 }
 toasts(){ ev 'JSON.stringify(window.__t||[])'; }
 state(){ ev 'JSON.stringify({sections:(typeof P!=="undefined"&&P&&P.items)?P.items.draft.kids.length:null,title:(typeof P!=="undefined"&&P&&P.meta)?P.meta.title:null})'; }
 to_app(){ for i in 1 2 3 4; do focus | grep -q $PKG && return 0; adb shell input keyevent KEYCODE_BACK; sleep 1.3; done; }
-tap(){ python3 ci/tap.py "$1" 2>&1 | sed "s/^/[$L] /" | tee -a $R; return ${PIPESTATUS[0]}; }
+dismiss(){ python3 ci/dismiss.py 2>&1 | sed "s/^/[$L] /" | tee -a $R; }
+tap(){ dismiss >/dev/null; python3 ci/tap.py "$1" 2>&1 | sed "s/^/[$L] /" | tee -a $R; return ${PIPESTATUS[0]}; }
 tap_or_click(){ tap "$1" || { say "   (could not touch it, using a script click instead)"; ev "document.querySelector(\"$1\").click();1" >/dev/null; }; }
 menu_open(){
   tap_or_click "#bB"; sleep 1.2
