@@ -1,0 +1,89 @@
+[base] install: Success
+[base] webview:   Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+[base] TAPPED #bB at screen (63,184), page starts at y=128
+[base] TAPPED [data-b=more] at screen (207,2286), page starts at y=128
+[base] OFFSCREEN: #sc2 .mi is at (364,1142) but the visible area is only 412x842 css px
+[base]    (could not touch it, using a script click instead)
+[base] menu_1: foreground after tap: ec8806b u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[base] menu_1: tapped test.epub in the picker
+[base] menu_1: foreground now: 63f8324 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[base] menu_1: toasts: "[\"Opening…\",\"Imported 3 sections into Draft\"]"
+[base] menu_1: project: "{\"sections\":3,\"title\":\"CI Test Book\"}"
+[base] TAPPED #bB at screen (63,184), page starts at y=128
+[base] OFFSCREEN: [data-b=more] is at (-236,822) but the visible area is only 412x842 css px
+[base]    (could not touch it, using a script click instead)
+[base] OFFSCREEN: #sc2 .mi is at (364,1142) but the visible area is only 412x842 css px
+[base]    (could not touch it, using a script click instead)
+[base] menu_2_cancel: foreground after tap: 755e27 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[base] menu_2_cancel: after cancel foreground: 63f8324 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[base] menu_2_cancel: toasts: "[]"
+[base] TAPPED #bB at screen (63,184), page starts at y=128
+[base] TAPPED [data-b=more] at screen (207,2286), page starts at y=128
+[base] OFFSCREEN: #sc2 .mi is at (364,1142) but the visible area is only 412x842 css px
+[base]    (could not touch it, using a script click instead)
+[base] menu_3: foreground after tap: 2336a3a u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[base] menu_3: tapped test.epub in the picker
+[base] menu_3: foreground now: 63f8324 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[base] menu_3: toasts: "[\"Opening…\",\"Imported 3 sections into Draft\"]"
+[base] menu_3: project: "{\"sections\":3,\"title\":\"CI Test Book\"}"
+[base] alive at the end: yes
+[new] install: Success
+[new] webview:   Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+[new] start screen visible: "{\"start\":true,\"text\":\"EPUB Studio\\n\\nWrite or edit an EPUB book. Nothing is uploaded; everything stays on this phone.\\n\\nOpen EPUB\\n\\nPick a .epub file from Downloads, Drive or any app on your phone. Its chapters are copied into\"}"
+[new] TAPPED #sOpen at screen (541,1109), page starts at y=128
+[new] start_open: foreground after tap: 9380389 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[new] start_open: tapped test.epub in the picker
+[new] start_open: foreground now: fb91c00 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[new] start_open: toasts: "[\"Opening picker…\",\"File picked: test.epub 3 KB\",\"Opening…\",\"Imported 3 sections into Draft\"]"
+[new] start_open: project: "{\"sections\":3,\"title\":\"CI Test Book\"}"
+[new] TAPPED #bB at screen (63,184), page starts at y=128
+[new] TAPPED [data-b=more] at screen (207,2286), page starts at y=128
+[new] TAPPED #sc2 .mi at screen (541,1436), page starts at y=128
+[new] menu_1: foreground after tap: f53a259 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[new] menu_1: tapped test.epub in the picker
+[new] menu_1: foreground now: fb91c00 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[new] menu_1: toasts: "[\"Opening picker…\",\"File picked: test.epub 3 KB\",\"Opening…\",\"Imported 3 sections into Draft\"]"
+[new] menu_1: project: "{\"sections\":3,\"title\":\"CI Test Book\"}"
+[new] TAPPED #bB at screen (63,184), page starts at y=128
+[new] OFFSCREEN: [data-b=more] is at (-236,822) but the visible area is only 412x842 css px
+[new]    (could not touch it, using a script click instead)
+[new] TAPPED #sc2 .mi at screen (541,1436), page starts at y=128
+[new] menu_2_cancel: foreground after tap: 3966267 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[new] menu_2_cancel: after cancel foreground: fb91c00 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[new] menu_2_cancel: toasts: "[\"Opening picker…\",\"No file was picked\"]"
+[new] TAPPED #bB at screen (63,184), page starts at y=128
+[new] TAPPED [data-b=more] at screen (207,2286), page starts at y=128
+[new] TAPPED #sc2 .mi at screen (541,1436), page starts at y=128
+[new] menu_3: foreground after tap: 34aaf1e u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity
+[new] menu_3: tapped test.epub in the picker
+[new] menu_3: foreground now: fb91c00 u0 br.sigil.epubeditor/br.sigil.epubeditor.MainActivity
+[new] menu_3: toasts: "[\"Opening picker…\",\"File picked: test.epub 3 KB\",\"Opening…\",\"Imported 3 sections into Draft\"]"
+[new] menu_3: project: "{\"sections\":3,\"title\":\"CI Test Book\"}"
+[new] TAPPED [data-c=bold] at screen (866,293), page starts at y=128
+[new] bold: "{\"boldInEditor\":true,\"boldSavedInModel\":true,\"sample\":\"<h1>Capítulo 1</h1><p><b>O conselheiro Geyrenhoff atravessou a praça devagar, sem pressa alguma, e olhou para as janelas fechadas.</b></p><p\"}"
+[new] find highlight css: "[\"::highlight(fr) { background: rgb(184, 196, 217); color: rgb(0, 0, 0); }\",\"::highlight(frc) { background: rgb(184, 196, 217); color: rgb(0, 0, 0); text-decoration: underline; }\"]"
+[new] save ok: "OK:ci-test.epub"
+[new] save null: "ERR:missing file name"
+[new] save bad base64: "ERR:nothing to save: the data is empty or not valid base64"
+[new] compile result: "[\"Compiling…\",\"Saved to Downloads: CI-Test-Book.epub\"]"
+[new] Downloads folder: CI-Test-Book.epub ci-test.epub test.epub 
+[new] page errors in console: 1
+[new] alive at the end: yes
+[new] CRASH IN LOGCAT:
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): FATAL EXCEPTION: UiAutomation
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): PID: 7603
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): java.lang.RuntimeException: Bad file descriptor
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.os.BinderProxy.transactNative(Native Method)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.os.Handler.handleCallback(Handler.java:958)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+    12-10 01:38:45.951 E/AndroidRuntime( 7603): 	at android.os.Looper.loopOnce(Looper.java:205)
